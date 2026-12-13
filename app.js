@@ -1,0 +1,13 @@
+require('dotenv').config();
+const express = require('express');
+const mongoose = require('mongoose');
+const path = require('path');
+const app = express();
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+app.use(express.urlencoded({extended: false}));
+app.use(express.static(path.join(__dirname, 'public')));
+app.use('/', require('./routes/postRoutes'));
+app.use((req,res)=>res.status(404).send('Сторінку не знайдено'));
+app.use((err,req,res,next)=>{ console.error(err); res.status(err.name === 'ValidationError' || err.name === 'CastError' ? 400 : 500).send('Не вдалося виконати операцію. Перевірте дані та спробуйте ще раз.'); });
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/post_blog').then(()=>app.listen(process.env.PORT || 3000,()=>console.log('Blog server started'))).catch(err=>{console.error(err);process.exit(1);});

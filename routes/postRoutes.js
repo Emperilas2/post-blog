@@ -1,0 +1,10 @@
+const router = require('express').Router();
+const c = require('../controllers/postController');
+const wrap = fn => (req,res,next)=>Promise.resolve().then(()=>fn(req,res)).catch(next);
+router.get('/',wrap(c.index));
+router.get('/posts/new',wrap(c.newForm));
+router.post('/posts',wrap(c.create));
+router.get('/posts/:id/edit',wrap(c.editForm));
+router.post('/posts/:id/edit',wrap(c.update));
+router.post('/posts/:id/delete',wrap(c.remove));
+module.exports=router;
